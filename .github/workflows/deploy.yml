@@ -20,14 +20,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install dependencies
-        run: flutter pub get
+      - run: flutter pub get
 
-      - name: Build Flutter Web
-        run: flutter build web --release --base-href "/Darlehensrechner/"
-
-      - name: Add .nojekyll
-        run: touch build/web/.nojekyll
+      - name: Build (ohne Service-Worker, mit Cache-Busting)
+        run: bash scripts/deploy.sh --build-only
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
