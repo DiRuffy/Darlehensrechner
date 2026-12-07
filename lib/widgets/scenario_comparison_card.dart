@@ -19,7 +19,7 @@ class ScenarioComparisonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSurplus = scenario.monthlyNetRate < 0;
+    final isSurplus = scenario.monthlyNetRate <= 0;
     final netRateAbs = scenario.monthlyNetRate.abs();
 
     final borderColor =
@@ -145,43 +145,43 @@ class ScenarioComparisonCard extends StatelessWidget {
                             children: [
                               Text(
                                 isSurplus
-                                    ? 'Netto-Überschuss / Monat'
-                                    : 'Netto-Rate / Monat',
+                                    ? 'Monatliches Plus (Cashflow)'
+                                    : 'Monatlich draufzahlen (Cashflow)',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: isSurplus
                                       ? const Color(0xFF047857)
-                                      : const Color(0xFF475569),
+                                      : const Color(0xFFB91C1C),
                                 ),
                               ),
                               Icon(
                                 isSurplus
                                     ? Icons.trending_up_rounded
-                                    : Icons.account_balance_wallet_outlined,
+                                    : Icons.trending_down_rounded,
                                 size: 16,
                                 color: isSurplus
                                     ? const Color(0xFF059669)
-                                    : const Color(0xFF64748B),
+                                    : const Color(0xFFDC2626),
                               ),
                             ],
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '${isSurplus ? '+' : ''}${GermanFormatters.euroExact(netRateAbs)}',
+                            '${isSurplus ? '+' : '− '}${GermanFormatters.euroExact(netRateAbs)}',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
                               color: isSurplus
                                   ? const Color(0xFF059669)
-                                  : const Color(0xFF0F172A),
+                                  : const Color(0xFFB91C1C),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             isSurplus
                                 ? 'Positiver Cashflow nach allen Kosten'
-                                : 'Eigenanteil nach Miete & nicht uml. Kosten',
+                                : 'Zuzahlung nach Miete & nicht uml. Kosten',
                             style: const TextStyle(
                               fontSize: 11.5,
                               color: Color(0xFF64748B),

@@ -651,7 +651,7 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
     required bool isWide,
     required RepaymentScenario scenario,
   }) {
-    final isSurplus = scenario.monthlyNetRate < 0;
+    final isSurplus = scenario.monthlyNetRate <= 0;
     final netAbs = scenario.monthlyNetRate.abs();
 
     return Container(
@@ -716,8 +716,8 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
           children: [
             Text(
               isSurplus
-                  ? 'Monatlicher Netto-Überschuss'
-                  : 'Monatliche Netto-Rate',
+                  ? 'Monatliches Plus (Cashflow)'
+                  : 'Monatlich draufzahlen (Cashflow)',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -743,11 +743,11 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          '${isSurplus ? '+' : ''}${GermanFormatters.euroExact(netAbs)} / Monat',
+          '${isSurplus ? '+' : '− '}${GermanFormatters.euroExact(netAbs)} / Monat',
           style: TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.w800,
-            color: isSurplus ? const Color(0xFF6EE7B7) : Colors.white,
+            color: isSurplus ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
             letterSpacing: -0.6,
           ),
         ),
@@ -867,7 +867,7 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
               ),
             ),
             Text(
-              'Klicken Sie auf eine Spalte, um sie oben als Netto-Rate hervorzuheben · Restschuld nach $_fixedYears Jahren',
+              'Klicken Sie auf eine Spalte, um den Cashflow oben hervorzuheben · Restschuld nach $_fixedYears Jahren',
               style: const TextStyle(
                 fontSize: 13,
                 color: Color(0xFF64748B),
