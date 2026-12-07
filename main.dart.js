@@ -25590,7 +25590,7 @@ $iHM:1}
 A.akW.prototype={
 $1(a){var s=A.cv().b
 s=s==null?null:s.canvasKitBaseUrl
-return(s==null?"https://www.gstatic.com/flutter-canvaskit/371f77202a73e8dff57a8b3bff75bca55c090aee/":s)+a},
+return(s==null?"https://www.gstatic.com/flutter-canvaskit/243fd893673d44defeb76ee3f6d310a5f386b419/":s)+a},
 $S:53}
 A.Fq.prototype={
 l(){if(this.b)return
