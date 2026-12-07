@@ -18,12 +18,18 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
   static const double _defaultEquity = 54000;
   static const double _defaultRent = 900;
   static const double _defaultCosts = 120;
+  static const double _defaultUtilities = 250;
 
   double _netMonthlyIncome = _defaultIncome;
   double _totalPurchasePrice = _defaultPrice;
   double _equity = _defaultEquity;
   double _monthlyRentIncome = _defaultRent;
   double _nonAllocatableCosts = _defaultCosts;
+  double _utilityCosts = _defaultUtilities;
+
+  bool get _selfUse => _monthlyRentIncome <= 0;
+  double get _totalOwnCosts =>
+      _nonAllocatableCosts + (_selfUse ? _utilityCosts : 0);
 
   int _fixedYears = 10;
   bool _isCustomInterestRate = false;
@@ -34,6 +40,7 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
   late final TextEditingController _equityCtrl;
   late final TextEditingController _rentIncomeCtrl;
   late final TextEditingController _nonAllocatableCtrl;
+  late final TextEditingController _utilityCtrl;
   late final TextEditingController _interestRateCtrl;
 
   static const List<double> _repaymentRates = [1.0, 1.5, 2.0];
@@ -56,6 +63,8 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
         text: GermanFormatters.plainWhole(_monthlyRentIncome));
     _nonAllocatableCtrl = TextEditingController(
         text: GermanFormatters.plainWhole(_nonAllocatableCosts));
+    _utilityCtrl = TextEditingController(
+        text: GermanFormatters.plainWhole(_utilityCosts));
     _interestRate = _computeMarketRate().totalRate;
     _interestRateCtrl = TextEditingController(
         text: GermanFormatters.plainDecimal2(_interestRate));
@@ -68,6 +77,7 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
     _equityCtrl.dispose();
     _rentIncomeCtrl.dispose();
     _nonAllocatableCtrl.dispose();
+    _utilityCtrl.dispose();
     _interestRateCtrl.dispose();
     super.dispose();
   }
@@ -100,6 +110,8 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
       _equity = _defaultEquity;
       _monthlyRentIncome = _defaultRent;
       _nonAllocatableCosts = _defaultCosts;
+      _utilityCosts = _defaultUtilities;
+      _utilityCtrl.text = GermanFormatters.plainWhole(_utilityCosts);
       _fixedYears = 10;
       _isCustomInterestRate = false;
       _netIncomeCtrl.text = GermanFormatters.plainWhole(_netMonthlyIncome);
@@ -127,7 +139,7 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
             repaymentRate: rate,
             fixedYears: _fixedYears,
             monthlyRentIncome: _monthlyRentIncome,
-            nonAllocatableCosts: _nonAllocatableCosts,
+            nonAllocatableCosts: _totalOwnCosts,
             netMonthlyIncome: _netMonthlyIncome,
           ),
         )
@@ -573,10 +585,33 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
       },
     );
 
+    final utilityField = CurrencyInputField(
+      label: 'Nebenkosten fürs Wohnen (pro Monat)',
+      helperText:
+          'Weil du selbst einziehst: Heizung, Wasser, Müll usw. Üblich: 250 €. Du kannst den Wert ändern.',
+      controller: _utilityCtrl,
+      prefixIcon: Icons.water_drop_outlined,
+      onChanged: (val) => setState(() {
+        _utilityCosts = GermanFormatters.parseNumber(val);
+      }),
+      onFormatOnBlur: () {
+        _utilityCtrl.text = GermanFormatters.plainWhole(_utilityCosts);
+      },
+    );
+
     return _SectionCard(
       title: '3. Miete & Kosten',
       icon: Icons.receipt_long_outlined,
-      child: _twoCols(isWide, rentField, costsField),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _twoCols(isWide, rentField, costsField),
+          if (_selfUse) ...[
+            const SizedBox(height: 18),
+            utilityField,
+          ],
+        ],
+      ),
     );
   }
 
@@ -620,7 +655,7 @@ class _DarlehensrechnerScreenState extends State<DarlehensrechnerScreen> {
       return ScenarioComparisonCard(
         scenario: scenarios[i],
         badgeLabel: _scenarioBadges[i],
-        extraCosts: _nonAllocatableCosts,
+        extraCosts: _totalOwnCosts,
         rent: _monthlyRentIncome,
         highlight: i == 1,
       );
